@@ -69,6 +69,9 @@ export class MockLanguageModel implements LanguageModelV1 {
     if (promptLower.includes("form")) {
       componentType = "form";
       componentName = "ContactForm";
+    } else if (promptLower.includes("testimonial")) {
+      componentType = "testimonial";
+      componentName = "TestimonialCard";
     } else if (promptLower.includes("card")) {
       componentType = "card";
       componentName = "Card";
@@ -281,6 +284,103 @@ const ContactForm = () => {
 
 export default ContactForm;`;
 
+      case "testimonial":
+        return `import React from 'react';
+
+const StarIcon = () => (
+  <svg className="w-4 h-4 fill-amber-400 text-amber-400" viewBox="0 0 20 20">
+    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+  </svg>
+);
+
+const QuoteIcon = () => (
+  <svg className="w-8 h-8 text-zinc-700" viewBox="0 0 32 32" fill="currentColor">
+    <path d="M10 8C6.686 8 4 10.686 4 14v10h10V14H7.5C7.5 11.515 9.015 10 10 10V8zm14 0c-3.314 0-6 2.686-6 6v10h10V14h-6.5c0-2.485 1.515-4 2.5-4V8z" />
+  </svg>
+);
+
+const testimonials = [
+  {
+    id: 1,
+    quote: "This platform completely transformed how our team ships products. We went from weeks of design cycles to shipping polished components in hours.",
+    author: "Sarah Chen",
+    role: "Head of Product",
+    company: "Vercel",
+    avatar: "SC",
+    rating: 5,
+    accentColor: "border-violet-500",
+  },
+  {
+    id: 2,
+    quote: "The quality of the generated components is genuinely impressive. Our designers were skeptical at first — now they use it every single day.",
+    author: "Marcus Webb",
+    role: "Staff Engineer",
+    company: "Linear",
+    avatar: "MW",
+    rating: 5,
+    accentColor: "border-emerald-500",
+  },
+  {
+    id: 3,
+    quote: "We cut our frontend prototyping time by 70%. What used to take a senior dev a full sprint now takes an hour.",
+    author: "Priya Nair",
+    role: "Engineering Manager",
+    company: "Stripe",
+    avatar: "PN",
+    rating: 5,
+    accentColor: "border-sky-500",
+  },
+];
+
+const avatarColors = {
+  SC: "bg-violet-500/20 text-violet-300",
+  MW: "bg-emerald-500/20 text-emerald-300",
+  PN: "bg-sky-500/20 text-sky-300",
+};
+
+const TestimonialCard = ({ testimonial }) => {
+  const avatarClass = avatarColors[testimonial.avatar] || "bg-zinc-700 text-zinc-300";
+  return (
+    <div className={\`relative bg-zinc-900 border border-zinc-800 rounded-xl p-7 flex flex-col gap-5 hover:border-zinc-700 transition-colors border-t-2 \${testimonial.accentColor}\`}>
+      <QuoteIcon />
+      <p className="text-zinc-300 text-base leading-relaxed flex-1">
+        "{testimonial.quote}"
+      </p>
+      <div className="flex items-center gap-3 pt-2 border-t border-zinc-800">
+        <div className={\`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold \${avatarClass}\`}>
+          {testimonial.avatar}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium text-white">{testimonial.author}</p>
+          <p className="text-xs text-zinc-500 truncate">{testimonial.role} · {testimonial.company}</p>
+        </div>
+        <div className="flex gap-0.5">
+          {Array.from({ length: testimonial.rating }).map((_, i) => (
+            <StarIcon key={i} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const TestimonialCardComponent = () => (
+  <div className="min-h-screen bg-zinc-950 px-6 py-16 flex flex-col items-center gap-10">
+    <div className="text-center max-w-xl">
+      <p className="text-xs font-medium tracking-widest uppercase text-zinc-500 mb-3">Testimonials</p>
+      <h2 className="text-4xl font-black tracking-tight text-white">Trusted by teams that ship</h2>
+      <p className="mt-4 text-zinc-400 text-base">From early-stage startups to engineering orgs at scale.</p>
+    </div>
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full max-w-5xl">
+      {testimonials.map((t) => (
+        <TestimonialCard key={t.id} testimonial={t} />
+      ))}
+    </div>
+  </div>
+);
+
+export default TestimonialCardComponent;`;
+
       case "card":
         return `import React from 'react';
 
@@ -368,6 +468,8 @@ export default Counter;`;
     switch (componentType) {
       case "form":
         return "    console.log('Form submitted:', formData);";
+      case "testimonial":
+        return "  <div className=\"flex gap-0.5\">";
       case "card":
         return '      <div className="p-6">';
       default:
@@ -379,6 +481,8 @@ export default Counter;`;
     switch (componentType) {
       case "form":
         return "    console.log('Form submitted:', formData);\n    alert('Thank you! We\\'ll get back to you soon.');";
+      case "testimonial":
+        return "  <div className=\"flex gap-0.5\" aria-label=\"5 stars\">";
       case "card":
         return '      <div className="p-6 hover:bg-gray-50 transition-colors">';
       default:
@@ -387,6 +491,14 @@ export default Counter;`;
   }
 
   private getAppCode(componentName: string): string {
+    if (componentName === "TestimonialCard") {
+      return `import TestimonialCardComponent from '@/components/TestimonialCard';
+
+export default function App() {
+  return <TestimonialCardComponent />;
+}`;
+    }
+
     if (componentName === "Card") {
       return `import Card from '@/components/Card';
 
